@@ -11,13 +11,13 @@ struct Terminal {
 	std::vector<Directory*> path;
 
 	virtual void run();
-	virtual void cd(std::string nameDir);
-	virtual void rm(std::string name);
-	virtual void restore(std::string name);
-	virtual void cat(std::string nameFile);
-	virtual void mkdir(std::string createDir);
-	virtual void mv(std::string oldObj, std::string newObj);
-	virtual void touch(std::string createFile);
+	virtual void cd(string nameDir);
+	virtual void rm(string name);
+	virtual void restore(string name);
+	virtual void cat(string nameFile);
+	virtual void mkdir(string createDir);
+	virtual void mv(string oldObj, string newObj);
+	virtual void touch(string createFile);
 	virtual void edit(string File);
 	virtual void ls();
 	virtual void help();

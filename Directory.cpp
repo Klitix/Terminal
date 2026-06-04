@@ -1,10 +1,10 @@
 #include "Directory.h"
 
-Directory::Directory(std::string name) {
+Directory::Directory(string name) {
     this->name = name;
 }
 
-std::string Directory::displayName() {
+string Directory::displayName() {
     return name + "/";
 }
 

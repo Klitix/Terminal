@@ -4,8 +4,6 @@
 #include "MultiLineFile.h"
 #include "SingleLineFile.h"
 
-using namespace std;
-
 Terminal::Terminal() {
     root = new Directory("root");
     cwd = root;
@@ -52,11 +50,21 @@ void Terminal::run() {
         }
 
         if (line.rfind("mkdir ", 0) == 0) {
-            mkdir(line.substr(6));
+            string name = line.substr(6);
+            if(name[0] == '.') {
+                cout << "Forbidden name" << endl;
+                continue;
+            }
+            mkdir(name);
             continue;
         }
 
         if (line.rfind("touch ", 0) == 0) {
+            string name = line.substr(6);
+            if(name[0] == '.') {
+                cout << "Forbidden name" << endl;
+                continue;
+            }
             touch(line.substr(6));
             continue;
         }
@@ -77,16 +85,17 @@ void Terminal::run() {
         }
 
         if (line.rfind("mv ", 0) == 0) {
-            std::string args = line.substr(3);
+            string args = line.substr(3);
 
             size_t spacePos = args.find(' ');
-            if (spacePos == std::string::npos) {
-                std::cout << "Usage: mv <source> <destination>" << std::endl;
+            if (spacePos == string::npos) {
+                string tm = "Use: mv <source> <destination>";
+                std::cout << tm << std::endl;
                 continue;
             }
 
-            std::string from = args.substr(0, spacePos);
-            std::string to = args.substr(spacePos + 1);
+            string from = args.substr(0, spacePos);
+            string to = args.substr(spacePos + 1);
 
             mv(from, to);
             continue;
@@ -110,9 +119,13 @@ void Terminal::cd(string nameDir) {
     }
 
     for (Entry* e : cwd->getChildren()) {
-        if (e != nullptr && e->getname() == nameDir) {
+        if (e != nullptr 
+            && e->getname() == nameDir
+        ) {
             Directory* dir = e->asDirectory();
-            if (dir != nullptr && dir -> asDirectory()) {
+            if (dir != nullptr 
+                && dir -> asDirectory()
+            ) {
                 path.push_back(cwd);
                 cwd = dir;
                 return;
@@ -128,26 +141,38 @@ void Terminal::cd(string nameDir) {
 void Terminal::ls() {
     cout << "Visible:" << endl;
     for (Entry* e : cwd->getChildren()) {
-        if (e != nullptr && !e -> isHidden() && e->asDirectory()) {
+        if (e != nullptr 
+            && !e -> isHidden() 
+            && e->asDirectory()
+        ) {
             cout << e->displayName() << endl;
         }
     }
     cout << "Unvisible:" << endl;
     for (Entry* e : cwd->getChildren()) {
-        if (e != nullptr && e->isHidden() && e->asDirectory()) {
+        if (e != nullptr 
+            && e -> isHidden() 
+            && e->asDirectory()
+        ) {
             cout << e->displayName() << endl;
         }
     }
     cout << "Files Visible:" << endl;
     for (Entry* e : cwd->getChildren()) {
-        if (e != nullptr && !e->isHidden() && !e->asDirectory()) {
+        if (e != nullptr 
+            && !e->isHidden()
+            && !e->asDirectory())
+        {
             cout << e->displayName() << endl;
         }
     }
 
     cout << "Files !Visible:" << endl;
     for (Entry* e : cwd->getChildren()) {
-        if (e != nullptr && e->isHidden() && !e->asDirectory()) {
+        if (e != nullptr 
+            && e->isHidden()
+            && !e->asDirectory()
+        ) {
             cout << e->displayName() << endl;
         }
     }
@@ -161,6 +186,7 @@ void Terminal::mkdir(string name) {
 
 void Terminal::touch(string name) {
     string imp;
+
     cout << "1 or 2 (Single or Multiline)" << endl;
     if (!getline(cin, imp)) {
         return;
@@ -193,12 +219,14 @@ void Terminal::help() {
     cout << "mv - remove file/directory " << endl;
     cout << "restore - restore file/directory " << endl;
     cout << "cat - Display file content " << endl;
-    cout << "edit - edit file content (. to stop multiline) " << endl;
+    cout << "edit - edit file content(. - stop)" << endl;
 }
 
 void Terminal::rm(string nameDir) {
     for (Entry* e : cwd->getChildren()) {
-        if (e->getname() == nameDir && !e->isHidden()) {
+        if (e->getname() == nameDir 
+            && !e->isHidden()
+        ) {
             e->hide();
             cout << "Removed: " << nameDir << endl;
             return;
@@ -210,7 +238,9 @@ void Terminal::rm(string nameDir) {
 void Terminal::restore(string nameDir) {
     for (Entry* e : cwd->getChildren()) {
         string name = e->getname();
-        if (name.substr(1) == nameDir && e->isHidden()) {
+        if (name.substr(1) == nameDir 
+            && e->isHidden()
+        ) {
             e->unhide();
             cout << "Restored: " << nameDir << endl;
             return;
@@ -221,7 +251,10 @@ void Terminal::restore(string nameDir) {
 
 void Terminal::cat(string nameFile) {
     for (Entry* e : cwd->getChildren()) {
-        if (e->getname() == nameFile && !e->isHidden() && !e->asDirectory()) {
+        if (e->getname() == nameFile 
+            && !e->isHidden() 
+            && !e->asDirectory()
+        ) {
             cout << e->displayContent() << endl;
             return;
         }
@@ -232,9 +265,11 @@ void Terminal::cat(string nameFile) {
 
 void Terminal::mv(string oldObj, string newName) {
     for (Entry* e : cwd->getChildren()) {
-        if (e->getname() == oldObj && !e->isHidden()) {
+        if (e->getname() == oldObj 
+            && !e->isHidden()
+        ) {
             e->rename(newName);
-            cout << "Succesfully renamed: " << oldObj << " to " << newName << endl;
+            cout << "Succesfully renamed to " << newName << endl;
             return;
         }
     }
@@ -243,7 +278,10 @@ void Terminal::mv(string oldObj, string newName) {
 
 void Terminal::edit(string nameFile) {
     for (Entry* e : cwd->getChildren()) {
-        if (e->getname() == nameFile && !e->isHidden() && !e->asDirectory()) {
+        if (e->getname() == nameFile 
+            && !e->isHidden() 
+            && !e->asDirectory()
+        ) {
             if (e->issingle()) {
                 string imp;
                 if (!getline(cin, imp)) {
@@ -253,8 +291,7 @@ void Terminal::edit(string nameFile) {
                 e->edit(imp);
                 return;
             }
-
-            cout << "Enter text line by line. Type . to finish" << endl;
+            cout << "Enter text line by line, . - finish" << endl;
 
             string imp;
             while (getline(cin, imp)) {
@@ -268,6 +305,5 @@ void Terminal::edit(string nameFile) {
             return;
         }
     }
-
     cout << "No such file" << endl;
 }

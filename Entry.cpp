@@ -1,6 +1,6 @@
 #include "Entry.h"
 
-Entry::Entry(std::string name) {
+Entry::Entry(string name) {
     this->name = name;
     this->content = {};
 }
@@ -21,7 +21,9 @@ string Entry::displayContent() {
 }
 
 void Entry::hide() {
-    if (!name.empty() && name[0] != '.' && !isHidden()) {
+    if (!name.empty() 
+        && !isHidden()
+    ) {
         name = '.' + name;
         hidden = true;
     }
@@ -32,7 +34,9 @@ void Entry::rename(string NewName) {
 }
 
 void Entry::unhide() {
-    if (!name.empty() && name[0] == '.' && isHidden()) {
+    if (!name.empty() 
+        && isHidden()) 
+    {
         name = name.substr(1);
         hidden = false;
     }

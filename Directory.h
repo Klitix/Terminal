@@ -6,9 +6,9 @@
 struct Directory : public Entry {
     std::vector<Entry*> children;
 
-    Directory(std::string name);
+    Directory(string name);
 
-    std::string displayName() override;
+    string displayName() override;
     Directory* asDirectory() override { return this; }
 
     void addChild(Entry* e);
